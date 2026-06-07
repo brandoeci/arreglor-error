@@ -1,5 +1,6 @@
 package com.eciwise.study.flashcard;
 
+import com.eciwise.study.study.subject.Subject;
 import com.eciwise.study.user.AppUser;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -52,6 +53,15 @@ public class FlashcardCollection {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Visibility visibility;
+
+    /** Materia a la que pertenece esta coleccion (ej: Calculo I). */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "subject_id", nullable = false)
+    private Subject subject;
+
+    /** Corte del semestre al que corresponde la coleccion (1, 2, 3...). */
+    @Column(nullable = false)
+    private int corte;
 
     @Builder.Default
     @OneToMany(mappedBy = "collection", cascade = CascadeType.ALL, orphanRemoval = true)

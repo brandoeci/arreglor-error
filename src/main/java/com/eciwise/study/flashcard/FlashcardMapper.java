@@ -6,11 +6,18 @@ import com.eciwise.study.flashcard.dto.FlashcardResponse;
 import com.eciwise.study.flashcard.dto.ReviewResponse;
 import com.eciwise.study.flashcard.dto.StudyCardResponse;
 import com.eciwise.study.flashcard.dto.UsageResponse;
+import com.eciwise.study.study.subject.SubjectMapper;
 import com.eciwise.study.user.AppUser;
 import org.springframework.stereotype.Component;
 
 @Component
 public class FlashcardMapper {
+
+    private final SubjectMapper subjectMapper;
+
+    public FlashcardMapper(SubjectMapper subjectMapper) {
+        this.subjectMapper = subjectMapper;
+    }
 
     public CollectionResponse toResponse(FlashcardCollection collection) {
         return new CollectionResponse(
@@ -19,6 +26,9 @@ public class FlashcardMapper {
                 collection.getVisibility(),
                 toAuthorResponse(collection.getAuthor()),
                 collection.getFlashcards() == null ? 0 : collection.getFlashcards().size(),
+                // TODO: cuando Question este implementado, sumar tambien questions.size()
+                subjectMapper.toResponse(collection.getSubject()),
+                collection.getCorte(),
                 collection.getCreatedAt(),
                 collection.getUpdatedAt()
         );

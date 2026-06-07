@@ -11,11 +11,23 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * API REST de colecciones.
+ *
+ * GET  /api/collections              -> colecciones visibles al usuario actual
+ * GET  /api/collections/mine         -> mis colecciones (filtros opcionales)
+ * GET  /api/collections/public       -> colecciones publicas de otros (filtros opcionales)
+ * GET  /api/collections/{id}         -> detalle de una coleccion
+ * POST /api/collections              -> crear coleccion
+ * PUT  /api/collections/{id}         -> editar coleccion
+ * DELETE /api/collections/{id}       -> eliminar coleccion
+ */
 @RestController
 @RequestMapping("/api/collections")
 public class CollectionController {
@@ -27,12 +39,39 @@ public class CollectionController {
     }
 
     @GetMapping
-    public List<CollectionResponse> findAll() {
+    public List<CollectionResponse> listVisible() {
         return collectionService.listVisible();
     }
 
+    /**
+     * Mis colecciones — pantalla "Mis colecciones" del frontend.
+     *
+     * @param subjectId filtro opcional por materia
+     * @param corte     filtro opcional por corte (1, 2, 3...)
+     */
+    @GetMapping("/mine")
+    public List<CollectionResponse> mine(
+            @RequestParam(required = false) Long subjectId,
+            @RequestParam(required = false) Integer corte) {
+        return collectionService.listMine(subjectId, corte);
+    }
+
+    /**
+     * Buscar colecciones — pantalla "Buscar colecciones" del frontend.
+     * Solo devuelve colecciones publicas de otros usuarios.
+     *
+     * @param subjectId filtro opcional por materia
+     * @param corte     filtro opcional por corte (1, 2, 3...)
+     */
+    @GetMapping("/public")
+    public List<CollectionResponse> publicCollections(
+            @RequestParam(required = false) Long subjectId,
+            @RequestParam(required = false) Integer corte) {
+        return collectionService.listPublic(subjectId, corte);
+    }
+
     @GetMapping("/{id}")
-    public CollectionResponse findById(@PathVariable Long id) {
+    public CollectionResponse get(@PathVariable Long id) {
         return collectionService.get(id);
     }
 
@@ -43,7 +82,8 @@ public class CollectionController {
     }
 
     @PutMapping("/{id}")
-    public CollectionResponse update(@PathVariable Long id, @Valid @RequestBody CollectionRequest request) {
+    public CollectionResponse update(@PathVariable Long id,
+                                     @Valid @RequestBody CollectionRequest request) {
         return collectionService.update(id, request);
     }
 
